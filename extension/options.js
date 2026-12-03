@@ -2,6 +2,9 @@ const envList = document.getElementById("envList");
 const favoriteList = document.getElementById("favoriteList");
 const status = document.getElementById("status");
 
+/* All settings must fit in chrome.storage.sync (100 KB in total), so anything bigger is not an export. */
+const MAX_IMPORT_BYTES = 1024 * 1024;
+
 const TOGGLES = ["showToolbar", "faviconSwap", "startCollapsed", "crxNewTab", "viewWcmModeDisabled", "pathFieldLinks"];
 
 /* ---------- load ---------- */
@@ -199,6 +202,7 @@ async function importSettings(event) {
   if (!file) return;
 
   try {
+    if (file.size > MAX_IMPORT_BYTES) throw new Error("File is larger than 1 MB");
     const payload = JSON.parse(await file.text());
     const environments = Array.isArray(payload[STORAGE_KEYS.environments])
       ? payload[STORAGE_KEYS.environments].map(normalizeEnvironment).filter(Boolean)
