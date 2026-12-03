@@ -7,8 +7,9 @@ const STORAGE_KEYS = {
   favorites: "aemFavorites"
 };
 
-/* Plugin registry: files under plugins/ call registerAemToolbarPlugin() to contribute
-   project-specific bookmarks, console rules, etc. without touching this core file. */
+/* Plugin registry: plugin files (none ship with the extension, see "Plugins" in the README) call
+   registerAemToolbarPlugin() to contribute project-specific bookmarks, console rules, etc. without
+   touching this core file. */
 window.AEM_TOOLBAR_PLUGINS = window.AEM_TOOLBAR_PLUGINS || [];
 
 function registerAemToolbarPlugin(plugin) {
@@ -17,10 +18,16 @@ function registerAemToolbarPlugin(plugin) {
 
 let defaultConfigPromise;
 
-/** Fetches default-config.json once per page and caches the result. */
+/** Fetches default-config.json once per page and caches the result. The content script asks the
+    service worker for it: the file is not web-accessible, so AEM pages cannot read it. */
 function loadDefaultConfig() {
   if (!defaultConfigPromise) {
-    defaultConfigPromise = fetch(chrome.runtime.getURL("default-config.json")).then((res) => res.json());
+    defaultConfigPromise = location.protocol === "chrome-extension:"
+      ? fetch(chrome.runtime.getURL("default-config.json")).then((res) => res.json())
+      : chrome.runtime.sendMessage({ type: "get-default-config" }).then((config) => {
+          if (!config) throw new Error("default-config.json could not be read");
+          return config;
+        });
   }
   return defaultConfigPromise;
 }
@@ -59,7 +66,7 @@ async function loadConfig() {
           .filter((favorite) => favorite && favorite.label && favorite.path)
           .map((favorite) => ({ ...favorite, path: toFavoritePath(favorite.path) }))
       : defaults.favorites,
-    /* Plugin-contributed bookmarks (see plugins/*.js) — always shown, not editable from Options. */
+    /* Plugin-contributed bookmarks (see registerAemToolbarPlugin above) — always shown, not editable from Options. */
     pluginFavorites,
     consoleRules: [...pluginConsoleRules, ...(defaults.consoleRules || [])],
     bundledFavicons: defaults.bundledFavicons

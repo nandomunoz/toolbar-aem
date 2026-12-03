@@ -100,11 +100,11 @@ Add a label and either a path (`/assets.html/content/dam/my-site`) or a full URL
 
 The values used before anything is saved — and restored by **Reset to defaults** — live in [default-config.json](extension/default-config.json). The Dev, QA and Stage environments in it are placeholders: replace them from the options page, or edit the file to ship the extension to your team with your own environments, bookmarks and console rules already in place.
 
-Do not put anything confidential in `default-config.json`. Like the bundled favicons, it is a web-accessible resource, so a web page that knows the extension's ID can read it.
+Do not put anything confidential in `default-config.json`: anyone with the extension's files can read it. It is not a web-accessible resource, though: the content script gets it from the service worker, so web pages cannot fetch it.
 
-Favicons for the environment ids `local`, `dev`, `qa` and `stage` are bundled. Any other environment gets a generated favicon: its colour with the first two characters of its name.
+Favicons for the environment ids `local`, `dev`, `qa` and `stage` are bundled, and used on `localhost` and AEM Cloud hosts, the only hosts allowed to load them. Any other environment or host gets a generated favicon: its colour with the first two characters of its name.
 
-To bundle your own favicon for an environment, add the image to the `extension/` folder, map the environment id to the file name under `bundledFavicons` in `default-config.json`, and list the file under `web_accessible_resources` in `manifest.json`.
+To bundle your own favicon for an environment, add the image to the `extension/` folder, map the environment id to the file name under `bundledFavicons` in `default-config.json`, and list the file under `web_accessible_resources` in `manifest.json` (keep its `matches` limited to the hosts the toolbar runs on).
 
 ## Plugins
 
@@ -156,6 +156,7 @@ In the options page, **Plugin links** controls whether plugin bookmarks appear i
 
 - `storage` — settings are saved with `chrome.storage.sync`, so they follow your Chrome profile.
 - `<all_urls>` content script match — needed because your environments can live on any host. The content script is injected on every page, but it exits without touching the page unless the host is `localhost`, an AEM Cloud host or one of your configured environments.
+- The toolbar is drawn inside a closed shadow root, so the AEM page's own scripts cannot read your environments and bookmarks from the DOM.
 
 No other permission is requested.
 
@@ -171,10 +172,10 @@ The extension collects no data, has no analytics and makes no network requests o
 | `extension/config.js` | Loads and merges defaults, saved settings and plugins. Shared by the content script and the options page. |
 | `extension/index.js`, `extension/style.css` | The toolbar: content script and its styles. |
 | `extension/options.html`, `options.js`, `options.css` | The options page. |
-| `extension/background.js` | Service worker; opens the options page. |
+| `extension/background.js` | Service worker; opens the options page and gives the content script `default-config.json` and `style.css`. |
 | `extension/credits.js`, `extension/credits.css` | Credits screen on the options page. |
 | `extension/fonts/` | Cozette, the font of the credits screen. |
-| `extension/plugins/` | Optional project-specific plugins. |
+| `extension/plugins/` | Not included: create it for your own plugins (see [Plugins](#plugins)). |
 | `docs/` | The landing page, published with GitHub Pages: English at the root, Spanish in `es/`. |
 
 ## Landing page
