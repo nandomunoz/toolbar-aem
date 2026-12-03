@@ -175,7 +175,7 @@ The extension collects no data, has no analytics and makes no network requests o
 | `extension/background.js` | Service worker; opens the options page and gives the content script `default-config.json` and `style.css`. |
 | `extension/credits.js`, `extension/credits.css` | Credits screen on the options page. |
 | `extension/fonts/` | Cozette, the font of the credits screen. |
-| `extension/plugins/` | Optional project-specific plugins. |
+| `extension/plugins/` | Not included: create it for your own plugins (see [Plugins](#plugins)). |
 | `docs/` | The landing page, published with GitHub Pages: English at the root, Spanish in `es/`. |
 
 ## Landing page
