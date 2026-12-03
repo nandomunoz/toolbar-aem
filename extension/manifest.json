@@ -25,13 +25,12 @@
   "web_accessible_resources": [
     {
       "resources": [
-        "default-config.json",
         "favicon-local.ico",
         "favicon-dev.png",
         "favicon-qa.png",
         "favicon-stage.png"
       ],
-      "matches": ["<all_urls>"]
+      "matches": ["*://localhost/*", "*://*.adobeaemcloud.com/*", "*://*.aemcloud.net/*"]
     }
   ]
 }

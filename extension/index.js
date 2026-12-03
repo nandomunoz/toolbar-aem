@@ -35,6 +35,10 @@ const BUTTONS = [
 /* Filled from storage/default-config.json before the toolbar is built (see config.js). */
 let CONFIG = { environments: [], settings: { buttons: {} }, favorites: [], pluginFavorites: [], consoleRules: [], bundledFavicons: {} };
 
+/* Closed shadow root holding the toolbar: page scripts see the host element, not the environments
+   and bookmarks inside it. */
+let toolbarRoot = null;
+
 function isLighthouseAudit() {
   return Boolean(
     window.__lighthouse ||
@@ -43,8 +47,8 @@ function isLighthouseAudit() {
   );
 }
 
-function initToolbar() {
-  if (document.querySelector(".aem-toolbar")) return;
+function initToolbar(css) {
+  if (toolbarRoot || !css) return;
   if (isLighthouseAudit()) return;
 
   const { settings } = CONFIG;
@@ -99,7 +103,15 @@ function initToolbar() {
 
   toolbar.appendChild(group);
   toolbar.appendChild(toggle);
-  document.body.appendChild(toolbar);
+
+  const host = document.createElement("div");
+  host.className = "aem-toolbar-host";
+  toolbarRoot = host.attachShadow({ mode: "closed" });
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(css);
+  toolbarRoot.adoptedStyleSheets = [sheet];
+  toolbarRoot.appendChild(toolbar);
+  document.body.appendChild(host);
 
   if (settings.startCollapsed) toggleToolbar(toolbar, toggle);
 
@@ -256,7 +268,7 @@ function toggleMenu(wrapper) {
 }
 
 function closeMenus() {
-  document.querySelectorAll(".aem-toolbar-env, .aem-toolbar-favorites").forEach((wrapper) => {
+  toolbarRoot?.querySelectorAll(".aem-toolbar-env, .aem-toolbar-favorites").forEach((wrapper) => {
     wrapper.classList.remove("open");
     wrapper.querySelector(".aem-toolbar-env-menu, .aem-toolbar-favorites-menu").classList.add("hidden");
   });
@@ -277,7 +289,9 @@ function applyEnvFavicon(env) {
   if (!env || !document.head) return;
 
   // Own keys only: an environment id like "constructor" must not resolve to an inherited property.
-  const bundled = Object.hasOwn(CONFIG.bundledFavicons, env.id) ? CONFIG.bundledFavicons[env.id] : null;
+  // Bundled files are web-accessible only on localhost and AEM Cloud hosts (see manifest.json).
+  const bundledAllowed = location.hostname === "localhost" || /(^|\.)(adobeaemcloud\.com|aemcloud\.net)$/.test(location.hostname);
+  const bundled = bundledAllowed && Object.hasOwn(CONFIG.bundledFavicons, env.id) ? CONFIG.bundledFavicons[env.id] : null;
   const href = bundled ? chrome.runtime.getURL(bundled) : generateFavicon(env);
   const type = bundled && bundled.endsWith(".ico") ? "image/x-icon" : "image/png";
 
@@ -347,7 +361,7 @@ function getContentPath() {
 
 function updateActiveButton() {
   const mode = getCurrentMode();
-  document.querySelectorAll(".aem-toolbar-btn").forEach((button) => {
+  toolbarRoot?.querySelectorAll(".aem-toolbar-btn").forEach((button) => {
     button.disabled = button.dataset.mode === mode;
   });
 }
@@ -455,7 +469,8 @@ function observePathFields() {
   const start = () => {
     if (!document.body) return setTimeout(start, 200);
     if (CONFIG.settings.faviconSwap) applyEnvFavicon(getCurrentEnvironment());
-    if (CONFIG.settings.showToolbar) initToolbar();
+    // The page's own stylesheets do not reach into the shadow root, so the toolbar gets style.css itself.
+    if (CONFIG.settings.showToolbar) chrome.runtime.sendMessage({ type: "get-toolbar-css" }).then(initToolbar);
     if (CONFIG.settings.pathFieldLinks) observePathFields();
   };
   start();

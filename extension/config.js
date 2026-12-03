@@ -17,10 +17,16 @@ function registerAemToolbarPlugin(plugin) {
 
 let defaultConfigPromise;
 
-/** Fetches default-config.json once per page and caches the result. */
+/** Fetches default-config.json once per page and caches the result. The content script asks the
+    service worker for it: the file is not web-accessible, so AEM pages cannot read it. */
 function loadDefaultConfig() {
   if (!defaultConfigPromise) {
-    defaultConfigPromise = fetch(chrome.runtime.getURL("default-config.json")).then((res) => res.json());
+    defaultConfigPromise = location.protocol === "chrome-extension:"
+      ? fetch(chrome.runtime.getURL("default-config.json")).then((res) => res.json())
+      : chrome.runtime.sendMessage({ type: "get-default-config" }).then((config) => {
+          if (!config) throw new Error("default-config.json could not be read");
+          return config;
+        });
   }
   return defaultConfigPromise;
 }
