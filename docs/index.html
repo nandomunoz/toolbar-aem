@@ -223,7 +223,8 @@
       <div class="privacy">
         <h2 id="p-title">No data collected, no requests made</h2>
         <div>
-          <p class="intro">Toolbar AEM collects no data, has no analytics and makes no network requests of its own. No CDNs, no remote fonts, no remote code.</p>
+          <p class="intro">The extension collects no data, has no analytics and makes no network requests of its own. No CDNs, no remote fonts, no remote code.</p>
+          <p>This web page is separate from the extension: it counts visits with Cloudflare Web Analytics, without cookies. <a href="https://nandomunoz.com/en/privacy/">Privacy policy</a>.</p>
           <ul class="perms" role="list" aria-label="Permissions the extension asks for">
             <li><code>storage</code><span>Saves your settings in your Chrome profile.</span></li>
             <li><code>&lt;all_urls&gt;</code><span>Your environments can live on any host. On any other host the script exits without touching the page.</span></li>
@@ -270,6 +271,7 @@
         <li><a href="https://github.com/nandomunoz/toolbar-aem/issues">Report an issue</a></li>
         <li><a href="https://github.com/nandomunoz/toolbar-aem/blob/master/LICENSE">MIT License</a></li>
         <li><a href="#install">Installation guide</a></li>
+        <li><a href="https://nandomunoz.com/en/privacy/">Privacy</a></li>
       </ul>
       <p class="fine">Free Chrome extension for AEM developers and authors, created by <a href="https://nandomunoz.com/">Nando Muñoz</a>. Toolbar AEM is not affiliated with Adobe. Adobe, Adobe Experience Manager and AEM are trademarks of Adobe Inc., used here only to describe what the extension works with. Built with <a href="https://luzds.com/">LUZ</a>.</p>
     </div>
@@ -277,5 +279,7 @@
 </footer>
 
 <luz-theme-mode><fieldset class="luz-theme-mode__group"><legend class="luz-theme-mode__legend">Colour mode</legend><label class="luz-theme-mode__option"><input class="luz-theme-mode__input" type="radio" name="luz-theme-mode" value="auto" checked><svg class="luz-theme-mode__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 7.5a4.5 4.5 0 0 0 0 9ZM12 7.5a4.5 4.5 0 0 1 0 9M12 2.5v2M12 19.5v2M2.5 12h2M5.3 5.3l1.4 1.4M5.3 18.7l1.4-1.4"/><path d="M12 7.5a4.5 4.5 0 0 0 0 9Z" fill="currentColor"/></svg>Auto</label><label class="luz-theme-mode__option"><input class="luz-theme-mode__input" type="radio" name="luz-theme-mode" value="light"><svg class="luz-theme-mode__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>Light</label><label class="luz-theme-mode__option"><input class="luz-theme-mode__input" type="radio" name="luz-theme-mode" value="dark"><svg class="luz-theme-mode__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10Z"/></svg>Dark</label><label class="luz-theme-mode__option"><input class="luz-theme-mode__input" type="radio" name="luz-theme-mode" value="high-contrast"><svg class="luz-theme-mode__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor"/></svg>High contrast</label></fieldset></luz-theme-mode>
+<!-- Cloudflare Web Analytics: counts visits, no cookies. Explained at https://nandomunoz.com/en/privacy/ -->
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "55fcee8c36a04be1a109143abdf4fd49"}'></script>
 </body>
 </html>
